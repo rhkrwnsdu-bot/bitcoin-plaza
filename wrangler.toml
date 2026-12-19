@@ -1,0 +1,69 @@
+# 비트코인 광장 — Cloudflare Workers + Durable Objects
+#
+# 고정 주소: https://bitcoin-plaza.<your-subdomain>.workers.dev
+# 방 정원 같은 설정은 아래 [vars] 값만 고치면 됩니다.
+# 계정 정보(account_id, API 토큰)는 여기에 넣지 마세요.
+
+name = "bitcoin-plaza"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+# 정적 파일(public/) — 같은 워커가 그대로 서빙합니다. 주소는 고정됩니다.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# 정적 파일은 Cloudflare 가 먼저 서빙하고, 파일이 없는 경로(/api/*, /ws)만 워커가 받습니다.
+
+[vars]
+# 방 하나에 들어갈 수 있는 사람 수 (차면 다음 방이 자동으로 만들어집니다)
+ROOM_CAPACITY = "50"
+# 방 이름을 찾을 때 몇 번 방까지 확인할지 (room-1 ~ room-N)
+ROOM_SCAN_MAX = "60"
+# 채팅 한 줄 최대 글자 수
+CHAT_MAX_LEN = "200"
+# 같은 사람 채팅 최소 간격 (밀리초)
+CHAT_MIN_INTERVAL_MS = "1000"
+# 위치를 몇 밀리초마다 모아 보낼지 (50 = 초당 20회)
+POS_BROADCAST_MS = "50"
+# 전광판 시세 마켓 (업비트 원화 마켓)
+TICKER_MARKETS = "KRW-BTC,KRW-ETH,KRW-SOL,KRW-XRP,KRW-XLM"
+# 업비트 응답 캐시 시간(초)
+TICKER_CACHE_TTL = "10"
+# 로그인 토큰 유효 기간(일)
+SESSION_DAYS = "30"
+# 비밀번호 해시 반복 횟수 (PBKDF2-SHA256)
+KDF_ITERATIONS = "50000"
+
+# ---------------------------------------------------------------
+# 방 서버 (Durable Object) — Room 하나가 방 하나입니다.
+# 무료 플랜에서도 쓰려면 SQLite 기반(new_sqlite_classes)이어야 합니다.
+# ---------------------------------------------------------------
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# ---------------------------------------------------------------
+# (선택) 아이디 만들기 — D1
+# 지금은 주석 처리되어 있어 "아이디 없이 바로 들어가기"만 동작합니다.
+# 아이디 기능을 켜려면:
+#   1) npx wrangler d1 create plaza-db
+#   2) 나온 database_id 를 아래에 붙여 넣기
+#   3) npx wrangler d1 execute plaza-db --remote --file=./schema.sql
+#   4) 아래 [[d1_databases]] 주석 풀고 npx wrangler deploy
+# ---------------------------------------------------------------
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "plaza-db"
+# database_id = "<wrangler d1 create 로 나온 id>"
+
+# ---------------------------------------------------------------
+# (선택) 커스텀 도메인
+# 도메인을 Cloudflare에 추가하고 네임서버를 바꾼 뒤 아래 주석을 푸세요.
+# ---------------------------------------------------------------
+# routes = [
+#   { pattern = "plaza.example.com", custom_domain = true }
+# ]
