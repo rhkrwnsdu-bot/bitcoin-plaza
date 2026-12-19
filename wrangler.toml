@@ -64,6 +64,7 @@ new_sqlite_classes = ["Room"]
 # (선택) 커스텀 도메인
 # 도메인을 Cloudflare에 추가하고 네임서버를 바꾼 뒤 아래 주석을 푸세요.
 # ---------------------------------------------------------------
-# routes = [
-#   { pattern = "plaza.example.com", custom_domain = true }
-# ]
+routes = [
+  { pattern = "hodlplaza.com", custom_domain = true },
+  { pattern = "www.hodlplaza.com", custom_domain = true }
+]
